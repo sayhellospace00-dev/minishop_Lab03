@@ -60,5 +60,35 @@ function format_vnd(int|string $amount): string
 {
     return number_format((int)$amount, 0, ',', '.') . ' ₫';
 }
+/* ---------- Validation sản phẩm (dùng chung cho create & edit) ---------- */
  
-
+function validate_product(array $input): array
+{
+    $errors = [];
+    $name  = trim((string)($input['name'] ?? ''));
+    $price = filter_var($input['price'] ?? null, FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1000, 'max_range' => 1000000000]]);
+    $qty   = filter_var($input['qty'] ?? null, FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 0, 'max_range' => 100000]]);
+ 
+    if ($name === '') {
+        $errors['name'] = 'Tên sản phẩm là bắt buộc.';
+    } elseif (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+        $errors['name'] = 'Tên phải từ 2 đến 120 ký tự.';
+    }
+    if ($price === false) {
+        $errors['price'] = 'Giá phải là số nguyên từ 1.000 đến 1.000.000.000.';
+    }
+    if ($qty === false) {
+        $errors['qty'] = 'Số lượng phải là số nguyên từ 0 đến 100.000.';
+    }
+ 
+    return [
+        'errors' => $errors,
+        'data'   => [
+            'name'  => $name,
+            'price' => $price === false ? (string)($input['price'] ?? '') : $price,
+            'qty'   => $qty === false ? (string)($input['qty'] ?? '') : $qty,
+        ],
+    ];
+}
