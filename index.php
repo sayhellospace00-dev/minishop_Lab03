@@ -53,6 +53,23 @@ $pageTitle = 'Sản phẩm';
     <h1>Danh sách sản phẩm</h1>
     <p class="muted"><?= $total ?> sản phẩm<?= $q !== '' ? ' khớp với “' . e($q) . '”' : '' ?></p>
 </section>
+
+<?php if (isset($_SESSION['user_id'])): ?>
+    <p>
+        Xin chào!
+        <a href="profile.php">Tài khoản</a>
+
+        <form method="post" action="logout.php" style="display:inline">
+            <?= csrf_field() ?>
+            <button type="submit">Đăng xuất</button>
+        </form>
+    </p>
+<?php else: ?>
+    <p>
+        <a href="login.php">Đăng nhập</a> |
+        <a href="register.php">Đăng ký</a>
+    </p>
+<?php endif; ?>
  
 <form class="panel toolbar" method="get" action="index.php">
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Tìm theo tên sản phẩm...">
