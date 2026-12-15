@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
+$me = current_user($pdo);
 
 // 1) Đọc tham số GET
 $q    = trim((string)($_GET['q'] ?? ''));
@@ -51,19 +52,39 @@ $pageTitle = 'Sản phẩm';
 <section class="page-head">
   <div>
     <h1>Danh sách sản phẩm</h1>
+    <?php if ($me && $me['role'] === 'admin'): ?>
+    <nav class="admin-menu">
+        <a href="product_create.php">+ Thêm sản phẩm</a>
+        <a href="admin_users.php">Quản lý user</a>
+    </nav>
+<?php endif; ?>
     <p class="muted"><?= $total ?> sản phẩm<?= $q !== '' ? ' khớp với “' . e($q) . '”' : '' ?></p>
 </section>
 
-<?php if (isset($_SESSION['user_id'])): ?>
-    <p>
-        Xin chào!
-        <a href="profile.php">Tài khoản</a>
+<?php if ($me): ?>
+    <div class="user-info">
+        <span>
+            Xin chào,
+            <strong>
+                <?= e($me['full_name'] ?: $me['username']) ?>
+            </strong>
+        </span>
+
+        <span>
+            (<?= e($me['username']) ?>)
+        </span>
+
+        <?php if ($me['role'] === 'admin'): ?>
+            <span class="badge">ADMIN</span>
+        <?php else: ?>
+            <span class="badge">USER</span>
+        <?php endif; ?>
 
         <form method="post" action="logout.php" style="display:inline">
             <?= csrf_field() ?>
             <button type="submit">Đăng xuất</button>
         </form>
-    </p>
+    </div>
 <?php else: ?>
     <p>
         <a href="login.php">Đăng nhập</a> |
@@ -85,28 +106,38 @@ $pageTitle = 'Sản phẩm';
 <?php if (!$products): ?>
   <div class="panel empty">Không tìm thấy sản phẩm nào.</div>
 <?php else: ?>
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>ID</th>
-            <th>Tên sản phẩm</th>
-            <th>Giá</th>
-            <th>Số lượng</th>
-        </tr>
-
-        <?php foreach ($products as $p): ?>
-            <tr>
-                <td><?= (int)$p['id'] ?></td>
-                <td><?= e($p['name']) ?></td>
-                <td><?= format_vnd($p['price']) ?></td>
-                <td>
-                    <?php if ((int)$p['qty'] > 0): ?>
-                        <?= (int)$p['qty'] ?>
-                    <?php else: ?>
-                        <span style="color:red">Hết hàng</span>
-                    <?php endif; ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
+  <section class="grid">
+    <?php foreach ($products as $p): ?>
+      <article class="card">
+        <div class="thumb">
+          <?php if ($p['image']): ?>
+            <img src="<?= e(upload_url('products', $p['image'])) ?>" alt="<?= e($p['name']) ?>">
+          <?php else: ?>
+            <span class="noimg">Chưa có ảnh</span>
+          <?php endif; ?>
+        </div>
+        <div class="card-body">
+          <h3><?= e($p['name']) ?></h3>
+          <p class="price"><?= format_vnd($p['price']) ?></p>
+          <p class="muted small">
+            <?= $p['qty'] > 0 ? 'Còn ' . (int)$p['qty'] . ' sản phẩm' : '<span class="out">Hết hàng</span>' ?>
+            · #<?= (int)$p['id'] ?>
+          </p>
+          <?php if (is_admin($me)): ?>
+            <div class="actions">
+              <a class="btn sm ghost" href="product_edit.php?id=<?= (int)$p['id'] ?>">Sửa</a>
+              <form method="post" action="product_delete.php" class="inline"
+                    onsubmit="return confirm('Xoá sản phẩm này?');">
+                <?= csrf_field() ?>
+                <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                <button class="btn sm danger">Xoá</button>
+              </form>
+            </div>
+          <?php endif; ?>
+        </div>
+      </article>
+    <?php endforeach; ?>
+  </section>
 
     </table>
  
