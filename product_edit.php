@@ -31,6 +31,17 @@ if (is_post()) {
  
     $image = $product['image'];
     $newImage = null;
+    if (!$errors) {
+        $up = save_uploaded_image($_FILES['image'] ?? null, 'products', $config['upload_max_bytes']);
+        if (!$up['ok']) {
+            $errors['image'] = $up['error'];
+        } elseif ($up['name'] !== null) {
+            $newImage = $up['name'];         // có ảnh mới -> thay ảnh cũ
+            $image = $newImage;
+        } elseif (!empty($_POST['remove_image'])) {
+            $image = null;                   // không có ảnh mới nhưng tick "Xoá ảnh"
+        }
+    }
  
     if (!$errors) {
         $stmt = $pdo->prepare('UPDATE products SET name = ?, price = ?, qty = ?, image = ? WHERE id = ?');

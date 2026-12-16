@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
 $me = current_user($pdo);
-
+ 
 // 1) Đọc tham số GET
 $q    = trim((string)($_GET['q'] ?? ''));
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -46,51 +46,19 @@ $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $products = $stmt->fetchAll();
-
+ 
 $pageTitle = 'Sản phẩm';
+require __DIR__ . '/partials/header.php';
 ?>
 <section class="page-head">
   <div>
     <h1>Danh sách sản phẩm</h1>
-    <?php if ($me && $me['role'] === 'admin'): ?>
-    <nav class="admin-menu">
-        <a href="product_create.php">+ Thêm sản phẩm</a>
-        <a href="admin_users.php">Quản lý user</a>
-    </nav>
-<?php endif; ?>
     <p class="muted"><?= $total ?> sản phẩm<?= $q !== '' ? ' khớp với “' . e($q) . '”' : '' ?></p>
+  </div>
+  <?php if (is_admin($me)): ?>
+    <a class="btn" href="product_create.php">+ Thêm sản phẩm</a>
+  <?php endif; ?>
 </section>
-
-<?php if ($me): ?>
-    <div class="user-info">
-        <span>
-            Xin chào,
-            <strong>
-                <?= e($me['full_name'] ?: $me['username']) ?>
-            </strong>
-        </span>
-
-        <span>
-            (<?= e($me['username']) ?>)
-        </span>
-
-        <?php if ($me['role'] === 'admin'): ?>
-            <span class="badge">ADMIN</span>
-        <?php else: ?>
-            <span class="badge">USER</span>
-        <?php endif; ?>
-
-        <form method="post" action="logout.php" style="display:inline">
-            <?= csrf_field() ?>
-            <button type="submit">Đăng xuất</button>
-        </form>
-    </div>
-<?php else: ?>
-    <p>
-        <a href="login.php">Đăng nhập</a> |
-        <a href="register.php">Đăng ký</a>
-    </p>
-<?php endif; ?>
  
 <form class="panel toolbar" method="get" action="index.php">
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Tìm theo tên sản phẩm...">
@@ -138,8 +106,6 @@ $pageTitle = 'Sản phẩm';
       </article>
     <?php endforeach; ?>
   </section>
-
-    </table>
  
   <?php if ($pages > 1): ?>
     <nav class="pager">

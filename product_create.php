@@ -12,6 +12,13 @@ if (is_post()) {
     $data   = $result['data'];
  
     $image = null;
+    if (!$errors) {                          // dữ liệu đúng rồi mới nhận file
+        $up = save_uploaded_image($_FILES['image'] ?? null, 'products', $config['upload_max_bytes']);
+        if (!$up['ok']) {
+            $errors['image'] = $up['error'];
+        }
+        $image = $up['name'];
+    }
  
     if (!$errors) {
         try {

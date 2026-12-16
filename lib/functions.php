@@ -19,6 +19,7 @@ function is_post(): bool
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
+/* ---------- CSRF ---------- */
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {
