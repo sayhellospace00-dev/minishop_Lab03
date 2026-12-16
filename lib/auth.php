@@ -1,4 +1,7 @@
 <?php
+declare(strict_types=1);
+// Authentication (bạn là ai?) và Authorization (bạn được làm gì?).
+ 
 /** Ghi người dùng vào session sau khi password_verify thành công. */
 function login_user(array $user): void
 {
@@ -6,7 +9,6 @@ function login_user(array $user): void
     $_SESSION['user_id'] = (int)$user['id'];
     $_SESSION['role']    = $user['role'];
 }
- 
 /** Xoá ở cả hai đầu: dữ liệu server và cookie ở trình duyệt. */
 function logout_user(): void
 {
@@ -17,7 +19,6 @@ function logout_user(): void
     }
     session_destroy();
 }
-
  
 /**
  * Người dùng đang đăng nhập (đọc lại từ DB mỗi request).
@@ -42,7 +43,7 @@ function current_user(PDO $pdo): ?array
     $_SESSION['role'] = $user['role'];        // đồng bộ khi admin vừa đổi quyền
     return $cache = $user;
 }
-
+ 
 /** Canh cửa 1: chưa đăng nhập -> về login.php (302/303). */
 function require_login(PDO $pdo): array
 {
@@ -70,7 +71,7 @@ function require_role(PDO $pdo, string $role): array
     }
     return $user;
 }
-
+ 
 function is_admin(?array $user): bool
 {
     return $user !== null && $user['role'] === 'admin';

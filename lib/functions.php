@@ -6,20 +6,21 @@ function e(mixed $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
+ 
 /** Chuyển hướng 303 rồi dừng hẳn (Post/Redirect/Get). */
 function redirect_to(string $path): never
 {
     header('Location: ' . $path, true, 303);
     exit;
 }
-
+ 
 function is_post(): bool
 {
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
-
+ 
 /* ---------- CSRF ---------- */
+ 
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {
@@ -32,7 +33,7 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
-
+ 
 /** Gọi ở đầu mọi nhánh POST. Sai token -> 403 và dừng. */
 function verify_csrf(): void
 {
@@ -49,18 +50,18 @@ function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
 }
-
+ 
 function take_flashes(): array
 {
     $items = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
     return $items;
 }
-
 function format_vnd(int|string $amount): string
 {
     return number_format((int)$amount, 0, ',', '.') . ' ₫';
 }
+ 
 /* ---------- Validation sản phẩm (dùng chung cho create & edit) ---------- */
  
 function validate_product(array $input): array
