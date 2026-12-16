@@ -8,7 +8,7 @@ $me = current_user($pdo);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle ?? 'MiniShop') ?> · MiniShop</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets\style.css">
 </head>
 <body>
 <header class="topbar">
@@ -21,6 +21,26 @@ $me = current_user($pdo);
         <a href="admin_users.php">Quản lý user</a>
       <?php endif; ?>
     </nav>
+    <div class="account">
+      <?php if ($me): ?>
+        <a class="me" href="profile.php">
+          <?php if ($me['avatar']): ?>
+            <img class="avatar sm" src="<?= e(upload_url('avatars', $me['avatar'])) ?>" alt="">
+          <?php else: ?>
+            <span class="avatar sm initial"><?= e(mb_substr($me['full_name'], 0, 1)) ?></span>
+          <?php endif; ?>
+          <span><?= e($me['username']) ?></span>
+          <span class="role role-<?= e($me['role']) ?>"><?= e($me['role']) ?></span>
+        </a>
+        <form method="post" action="logout.php" class="inline">
+          <?= csrf_field() ?>
+          <button class="btn ghost sm">Đăng xuất</button>
+        </form>
+      <?php else: ?>
+        <a class="btn ghost sm" href="login.php">Đăng nhập</a>
+        <a class="btn sm" href="register.php">Đăng ký</a>
+      <?php endif; ?>
+    </div>
   </div>
 </header>
 <main class="wrap">
