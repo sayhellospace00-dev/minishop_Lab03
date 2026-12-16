@@ -28,7 +28,6 @@ $users = $pdo->query(
      FROM users u LEFT JOIN products p ON p.created_by = u.id
      GROUP BY u.id ORDER BY u.id'
 )->fetchAll();                               // không có dữ liệu người dùng -> query() là đủ
- 
 $pageTitle = 'Quản lý user';
 require __DIR__ . '/partials/header.php';
 ?>
